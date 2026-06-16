@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Cart</title>
+</head>
+<body style="background-color:#0a0a0a; color:white; font-family:'Montserrat', sans-serif; min-height:100vh;">
+
+  <div style="display: block; width: fit-content; background-color: #ff6000; color: #1a1a1a; font-size: 40px; font-weight: 600; padding: 10px 30px; border-radius: 8px; margin: 40px auto; text-align: center;">Your Cart</div>
+
+  <div id="cart-list" style="max-width:700px; margin:0 auto; padding:0 20px;"></div>
+
+  <div id="total-box" style="max-width:700px; margin:30px auto; padding:20px; border:1px solid #ff6000; border-radius:8px; font-size:24px; font-weight:600; color:#ff6000; text-align:right; display:none;"></div>
+
+  <script>
+    let cart = JSON.parse(localStorage.getItem("cart") || "[]");
+
+    function save() {
+      localStorage.setItem("cart", JSON.stringify(cart));
+    }
+
+    function changeQty(name, delta) {
+      const item = cart.find(i => i.name === name);
+      if (!item) return;
+
+      item.qty += delta;
+
+      // If quantity is 0, remove the item from the array
+      if (item.qty <= 0) {
+        cart = cart.filter(i => i.name !== name);
+      }
+
+      save();
+      render();
+    }
+
+    function render() {
+      const list = document.getElementById("cart-list");
+      const totalBox = document.getElementById("total-box");
+
+      if (cart.length === 0) {
+        list.innerHTML = "<p style='text-align:center; color:#888; margin-top:40px;'>Your cart is empty</p>";
+        totalBox.style.display = "none";
+        return;
+      }
+
+      // We use .map to build the list
+      list.innerHTML = cart.map(item => `
+        <div style="display:flex; align-items:center; gap:20px; background:#141414; border:1px solid #2a2a2a; border-radius:10px; padding:14px; margin-bottom:14px;">
+          <img src="${item.image}" style="width:120px; height:80px; object-fit:cover; border-radius:6px;">
+          
+          <div style="flex:1;">
+            <div style="font-size:16px; color:#ff6000; font-weight:600; margin-bottom:8px;">${item.name}</div>
+            <div style="font-size:13px; color:#888; margin-bottom:10px;">Unit price: $${item.price.toLocaleString('en-US')}</div>
+            
+            <div style="display:flex; align-items:center; gap:10px;">
+              <button onclick="changeQty('${item.name}', -1)" style="width:30px; height:30px; background:#1a1a1a; color:#ff6000; border:1px solid #ff6000; border-radius:5px; cursor:pointer;">−</button>
+              <span style="font-size:16px; color:white;">${item.qty}</span>
+              <button onclick="changeQty('${item.name}', 1)" style="width:30px; height:30px; background:#1a1a1a; color:#ff6000; border:1px solid #ff6000; border-radius:5px; cursor:pointer;">+</button>
+            </div>
+          </div>
+
+          <div style="font-size:18px; font-weight:600; text-align:right; color:white;">
+            $${(item.price * item.qty).toLocaleString('en-US')}
+          </div>
+        </div>
+      `).join("");
+
+      const total = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      totalBox.style.display = "block";
+      totalBox.textContent = "Total: $" + total.toLocaleString('en-US');
+    }
+
+    render();
+  </script>
+</body>
+</html>

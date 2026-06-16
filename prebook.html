@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pre Book page</title>
+</head>
+<body style="background-color: #0a0a0a; font-family: 'Montserrat', sans-serif;">
+
+    <a href="cart.html" style="
+        position: fixed; top: 20px; right: 20px; border: 1px solid #ff6000;
+        color: #ff6000; text-decoration: underline; font-weight: 700;
+        font-size: 22px; padding: 10px 24px; border-radius: 8px;
+        z-index: 1000; background-color: #0a0a0a;">CART</a>
+
+    <div style="display: block; width: fit-content; background-color: #ff6000; color: #1a1a1a; font-size: 60px; font-weight: 600; padding: 10px 20px; border-radius: 8px; margin: 40px auto; text-align: center;">Prebook Your McLaren</div>
+    <hr style="border: none; border-top: 2px solid #ff6000;">
+
+    <p style="font-size: 75px; color: #ff6000; padding-left: 30px;">The McLaren Senna</p>
+    <img src="senna.jpg" style="display: block; margin: auto; width: 55%; height: 350px; object-fit: cover;">
+    
+    <div class="action-area" data-name="McLaren Senna" data-price="1500000" data-image="senna.jpg" style="display: block; width: 55%; margin: 20px auto; text-align: center;">
+        <button class="add-btn" onclick="showQtyControls(this)" style="width: 50%; padding: 16px; font-size: 20px; background-color: #ff6000; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Add to Cart</button>
+        <div class="qty-controls" style="display:none; justify-content:center; align-items:center; gap:16px;">
+            <button class="qty-btn" onclick="changeQty(this, -1)" style="width: 50px; height: 50px; background: #1a1a1a; color: #ff6000; border: 1px solid #ff6000; border-radius: 8px; cursor: pointer;">−</button>
+            <span class="qty-display" style="font-size: 24px; color: white; min-width: 30px;">1</span>
+            <button class="qty-btn" onclick="changeQty(this, 1)" style="width: 50px; height: 50px; background: #1a1a1a; color: #ff6000; border: 1px solid #ff6000; border-radius: 8px; cursor: pointer;">+</button>
+        </div>
+    </div>
+
+    <p style="font-size: 75px; color: #ff6000; padding-left: 30px;">The McLaren P1</p>
+    <img src="pone.jpg" style="display: block; margin: auto; width: 55%; height: 350px; object-fit: cover;">
+    
+    <div class="action-area" data-name="McLaren P1" data-price="1150000" data-image="pone.jpg" style="display: block; width: 55%; margin: 20px auto; text-align: center;">
+        <button class="add-btn" onclick="showQtyControls(this)" style="width: 50%; padding: 16px; font-size: 20px; background-color: #ff6000; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Add to Cart</button>
+        <div class="qty-controls" style="display:none; justify-content:center; align-items:center; gap:16px;">
+            <button class="qty-btn" onclick="changeQty(this, -1)" style="width: 50px; height: 50px; background: #1a1a1a; color: #ff6000; border: 1px solid #ff6000; border-radius: 8px; cursor: pointer;">−</button>
+            <span class="qty-display" style="font-size: 24px; color: white; min-width: 30px;">1</span>
+            <button class="qty-btn" onclick="changeQty(this, 1)" style="width: 50px; height: 50px; background: #1a1a1a; color: #ff6000; border: 1px solid #ff6000; border-radius: 8px; cursor: pointer;">+</button>
+        </div>
+    </div>
+
+    <p style="font-size: 75px; color: #ff6000; padding-left: 30px;">The McLaren Speed Tail GT</p>
+    <img src="speedtail.jpg" style="display: block; margin: auto; width: 55%; height: 350px; object-fit: cover;">
+    
+    <div class="action-area" data-name="McLaren Speedtail GT" data-price="2250000" data-image="speedtail.jpg" style="display: block; width: 55%; margin: 20px auto; text-align: center;">
+        <button class="add-btn" onclick="showQtyControls(this)" style="width: 50%; padding: 16px; font-size: 20px; background-color: #ff6000; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Add to Cart</button>
+        <div class="qty-controls" style="display:none; justify-content:center; align-items:center; gap:16px;">
+            <button class="qty-btn" onclick="changeQty(this, -1)" style="width: 50px; height: 50px; background: #1a1a1a; color: #ff6000; border: 1px solid #ff6000; border-radius: 8px; cursor: pointer;">−</button>
+            <span class="qty-display" style="font-size: 24px; color: white; min-width: 30px;">1</span>
+            <button class="qty-btn" onclick="changeQty(this, 1)" style="width: 50px; height: 50px; background: #1a1a1a; color: #ff6000; border: 1px solid #ff6000; border-radius: 8px; cursor: pointer;">+</button>
+        </div>
+    </div>
+
+    <script>
+        function addToCart(name, price, image, qty) {
+            let cart = JSON.parse(localStorage.getItem("cart") || "[]");
+            if (qty <= 0) {
+                cart = cart.filter(item => item.name !== name);
+            } else {
+                const existing = cart.find(item => item.name === name);
+                if (existing) {
+                    existing.qty = qty;
+                } else {
+                    cart.push({ name, price, image, qty });
+                }
+            }
+            localStorage.setItem("cart", JSON.stringify(cart));
+        }
+
+        function showQtyControls(btn) {
+            const container = btn.parentElement;
+            btn.style.display = "none";
+            container.querySelector(".qty-controls").style.display = "flex";
+        }
+
+        function changeQty(btn, delta) {
+            const container = btn.closest(".action-area");
+            const display = container.querySelector(".qty-display");
+            let qty = parseInt(display.textContent) + delta;
+
+            const name = container.dataset.name;
+            const price = parseInt(container.dataset.price);
+            const image = container.dataset.image;
+
+            if (qty <= 0) {
+                container.querySelector(".qty-controls").style.display = "none";
+                container.querySelector(".add-btn").style.display = "block";
+                display.textContent = 1;
+                addToCart(name, price, image, 0);
+            } else {
+                display.textContent = qty;
+                addToCart(name, price, image, qty);
+            }
+        }
+    </script>
+</body>
+</html>
